@@ -1,7 +1,6 @@
 ﻿using PersonalWallet1.Application;
 using PersonalWallet1.ConsoleUI;
-using PersonalWallet1.Infrastructure;
-using System.Security.AccessControl;
+using PersonalWallet1.Infrastructure.SQL;
 
 namespace PersonalWallet1
 {
@@ -9,14 +8,15 @@ namespace PersonalWallet1
     {
         static void Main(string[] args)
         {
-            var storage = new FileStorage("wallet.json");
+            string connectionString =
+               @"Server=localhost;Database=PersonalWalletDb;Trusted_Connection=True;TrustServerCertificate=True;";
 
-            IAccountRepository accountRepository = new FileAccountRepository(storage);
+            using var dbContext = new WalletDbContext(connectionString);
 
-            ITransactionRepository transactionRepository = new FileTransactionRepository(storage);
+            IAccountRepository accountRepository = new SqlAccountRepository(dbContext);
+            ITransactionRepository transactionRepository = new SqlTransactionRepository(dbContext);
 
             var service = new WalletService(accountRepository, transactionRepository);
-
             var ui = new WalletUi(service);
 
             ui.Run();

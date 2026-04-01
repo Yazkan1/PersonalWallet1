@@ -21,16 +21,21 @@ namespace PersonalWallet1.Application
         }
         public void AddTransaction(int accountId, decimal amount, TransactionType type)
         {
+            var account = accountRepository.GetById(accountId);
+            var money = new Money(amount);
 
-            //if (type == TransactionType.Income)
-            //{
+            if (type == TransactionType.Income)
+            {
+                account.Deposit(money);
+            }
+            else
+            {
+                account.Withdraw(money);
+            }
 
-            //}
-            //else
-            //{
+            accountRepository.Save(account);
 
-            //} 
-            var transaction = new MyTransation(0, accountId, type, new Money(amount), DateTime.Now);
+            var transaction = new MyTransation(0, accountId, type, money, DateTime.Now);
             transactionRepository.Save(transaction);
         }
         public IReadOnlyList<Account> GetAccounts()
